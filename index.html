@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#eef2eb">
+  <title>SmartLab · Trạm sạc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+:root {
+  --paper: #f1f3ed;
+  --surface: #fbfcf8;
+  --surface-strong: #ffffff;
+  --ink: #202925;
+  --muted: #68736c;
+  --line: #dce2dc;
+  --mint: #9bd7c7;
+  --mint-pale: #dff1eb;
+  --mint-deep: #39796b;
+  --forest: #293c36;
+  --warning: #a75c3c;
+  --danger: #a94349;
+  --electric: #6ee7c8;
+  --electric-pale: #d9fff4;
+  --shadow: 0 10px 28px rgba(35, 55, 48, .09);
+  --radius: 14px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --text-body: 20px;
+  --text-section: 24px;
+  --text-title: 40px;
+  --text-data: 32px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { position: relative; min-height: 100vh; margin: 0; isolation: isolate; background: linear-gradient(rgba(245,248,243,.72), rgba(237,244,239,.88)), var(--paper); color: var(--ink); font: var(--text-body)/1.55 'Be Vietnam Pro', sans-serif; }
+main { position: relative; z-index: 1; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button, a { touch-action: manipulation; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+::selection { background: var(--mint); color: #15221e; }
+:focus-visible { outline: 3px solid #4a8d7d; outline-offset: 3px; }
+input, select { caret-color: var(--mint-deep); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #aab8b0; border-radius: 8px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+
+.skip-link { position: fixed; left: 16px; top: -100px; z-index: 50; padding: 11px 14px; border-radius: 8px; background: var(--forest); color: #fff; }
+.skip-link:focus { top: 16px; }
+.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; width: 276px; padding: 30px 20px 24px; display: flex; flex-direction: column; overflow-y: auto; background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(248,250,246,.92) 34%, rgba(239,247,242,.9)); border-right: 1px solid rgba(188,211,201,.8); box-shadow: 16px 0 40px rgba(47,82,70,.08); backdrop-filter: blur(18px); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 5px; color: #354e46; font-size: 28px; font-weight: 800; letter-spacing: -.035em; }
+.brand-dot { color: #63aa99; }
+.rail-title { margin: 7px 5px 34px; color: var(--muted); font-size: var(--text-body); }
+.sidebar nav { display: grid; gap: 5px; }
+.nav-item { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 12px 14px; border-radius: 10px; color: #53625b; font-size: var(--text-body); font-weight: 500; transition: background .22s ease, color .18s ease, box-shadow .22s ease, transform .22s var(--ease-out); }
+.nav-item:hover { background: #e9eee8; color: var(--ink); transform: translateX(2px); }
+.nav-item.selected { background: linear-gradient(115deg, #a8e2d2, var(--mint) 55%, #b9eddf); color: #1f4038; box-shadow: 0 8px 20px rgba(63, 123, 108, .18); }
+.rail-footer { margin-top: auto; padding: 20px 5px 0; color: var(--muted); font-size: var(--text-body); }
+
+main { min-width: 0; margin-left: 276px; padding: 0 40px; }
+.topbar { position: relative; min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 20px; overflow: hidden; border-bottom: 1px solid rgba(186,207,198,.8); color: #52615a; font-size: var(--text-body); }
+.topbar > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.connection { display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px; border-radius: 999px; background: #e4e8e3; color: #59675f; white-space: nowrap; font-size: var(--text-body); font-weight: 600; }
+.connection i { width: 9px; height: 9px; border-radius: 50%; background: #87928c; }
+.connection.online { background: var(--mint-pale); color: #2f7061; }
+.connection.online i { background: #4da68f; }
+.page-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 34px 0 30px; }
+.page-heading h1 { margin: 0; color: #1e2723; font-size: var(--text-title); line-height: 1.12; font-weight: 750; letter-spacing: -.03em; text-transform: uppercase; text-wrap: balance; }
+.period-mark { display: block; margin-top: 6px; color: #39796b; font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -.02em; }
+h2 { margin: 0; font-size: var(--text-section); line-height: 1.25; font-weight: 700; letter-spacing: -.015em; }
+.notice { margin-bottom: 24px; padding: 14px 18px; border-radius: 10px; background: #e4eee9; color: #315d52; font-size: var(--text-body); min-height: 54px; }
+.notice.error { background: #f6e7df; color: #8e442b; }
+.notice.quiet { color: #59675f; background: transparent; }
+.notice[hidden] { display: none; }
+
+.station-board { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.station-board > * { position: relative; z-index: 1; }
+.power-panel, .load-dial, .outlet-row, .energy-panel, .history-panel { background: var(--surface-strong); box-shadow: var(--shadow); }
+.power-panel { min-width: 0; padding: 28px 28px 22px; border-radius: var(--radius); }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.panel-head h2 { font-size: var(--text-section); }
+.power-facts { margin: 24px 0 20px; }
+.power-facts div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #e4e8e4; }
+.power-facts dt { color: #59675f; font-size: var(--text-body); }
+.power-facts dd { margin: 0; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.capacity-copy { display: flex; justify-content: space-between; gap: 12px; color: #59675f; font-size: var(--text-body); }
+.capacity-copy strong { color: var(--ink); font-size: 24px; }
+.circuit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 20px 0 16px; }
+.branch { position: relative; min-width: 0; padding-left: 18px; color: #59675f; font-size: var(--text-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.branch::before { content: ''; position: absolute; left: 0; top: .55em; width: 9px; height: 9px; border-radius: 50%; background: #a4ada8; }
+.branch i { display: none; }
+.branch.on { color: #347868; }
+.branch.on::before { background: #55b39b; box-shadow: 0 0 0 3px rgba(85, 179, 155, .14); }
+.branch.pending { color: #9b692f; }
+.branch.pending::before { background: #c68c45; }
+.panel-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 14px; padding-top: 15px; border-top: 1px solid #e4e8e4; color: #52615a; font-size: var(--text-body); }
+
+.load-dial { position: relative; min-height: 430px; display: grid; place-items: center; align-content: center; gap: 22px; overflow: hidden; border-radius: var(--radius); background: radial-gradient(circle at 50% 43%, rgba(176,244,226,.58), transparent 48%), rgba(237,242,236,.94); }
+.dial-orbit { --load: 0deg; position: relative; z-index: 1; width: 244px; height: 244px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(from -90deg, #64b49f var(--load), #d2ddd7 var(--load)); box-shadow: 0 18px 42px rgba(56,102,89,.18); transition: background .5s ease-out; }
+.dial-orbit::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(63, 112, 99, .2); border-radius: inherit; background: #eef4ef; }
+.dial-orbit::after { content: ''; position: absolute; inset: -14px; border: 1px dashed #8eb5aa; border-radius: inherit; }
+.dial-orbit.over { background: conic-gradient(from -90deg, #c8795b var(--load), #e3d4cc var(--load)); }
+.dial-core { position: relative; z-index: 1; width: 184px; height: 184px; display: grid; place-items: center; align-content: center; overflow: hidden; border-radius: 50%; background: #dcebe4; box-shadow: inset 0 0 0 1px rgba(64,117,103,.14); }
+.dial-core > * { position: relative; z-index: 1; }
+.dial-core span { font-size: 48px; line-height: 1; font-weight: 700; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.dial-core small { margin-top: 12px; color: #52615a; font-size: var(--text-body); }
+
+.outlets-section { min-width: 0; grid-column: 1 / -1; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.section-heading > span { color: #59675f; font-size: var(--text-body); }
+#outlet-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.outlet-row { position: relative; min-width: 0; overflow: hidden; border-radius: var(--radius); }
+.outlet-row.on { box-shadow: 0 10px 28px rgba(49, 104, 90, .14); }
+.outlet-row.mine { background: #f7fbf8; }
+.outlet-main { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 18px; padding: 24px 24px 0; }
+.outlet-identity { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; min-width: 0; }
+.outlet-identity > div:nth-child(2) { min-width: 0; }
+.socket-symbol { position: relative; width: 54px; height: 54px; display: grid; place-items: center; flex-shrink: 0; border-radius: 12px; background: #e6ebe7; color: #66766e; }
+.socket-symbol .bi { font-size: 30px; }
+.outlet-row.on .socket-symbol { background: var(--mint-pale); color: var(--mint-deep); }
+.outlet-row.mine .socket-symbol { background: var(--mint); color: #214a40; }
+.outlet-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-section); font-weight: 700; }
+.outlet-status { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #59675f; font-size: var(--text-body); }
+.outlet-live { margin-left: auto; padding: 5px 9px; border-radius: 7px; background: #e8ece9; color: #52615a; font-size: var(--text-body); font-weight: 750; }
+.outlet-row.on .outlet-live { background: var(--mint); color: #20493e; }
+.reading-label { display: block; margin-bottom: 4px; color: #59675f; font-size: var(--text-body); }
+.reading { font-size: var(--text-data); line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reading small { margin-left: 3px; color: #59675f; font-size: var(--text-body); font-weight: 500; }
+.reading-sub { min-height: 31px; margin-top: 5px; color: #52615a; font-size: var(--text-body); overflow-wrap: anywhere; }
+.outlet-action { position: relative; isolation: isolate; grid-column: 1 / -1; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 14px; overflow: hidden; border: 0; border-radius: 8px; background: #e4e9e5; color: #52625a; font-size: var(--text-body); font-weight: 650; }
+.outlet-action > .bi { font-size: 22px; }
+.outlet-action.start:enabled { background: var(--mint); color: #1f483d; }
+.outlet-action.stop:enabled { background: var(--forest); color: #f4f8f5; }
+.outlet-action:disabled { color: #8a948f; background: #ecefec; }
+.empty { padding: 24px; color: #59675f; font-size: var(--text-body); }
+
+.energy-panel { position: relative; margin-top: 30px; padding: 32px 34px 26px; overflow: hidden; border-radius: var(--radius); }
+.energy-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+.energy-head h2 { font-size: 28px; }
+.energy-filters { display: flex; align-items: flex-end; gap: 12px; }
+.energy-filters label { display: grid; gap: 6px; color: #59675f; font-size: var(--text-body); }
+.energy-filters select, .energy-filters input[type=month] { min-height: 54px; min-width: 160px; padding: 9px 12px; border: 1px solid #cbd8d1; border-radius: 8px; background: #f3f6f2; color: var(--ink); font-size: var(--text-body); }
+.energy-summary { display: flex; gap: 48px; margin: 26px 0 8px; padding-top: 20px; border-top: 1px solid #e4e8e4; }
+.energy-summary span { color: #59675f; font-size: var(--text-body); }
+.energy-summary strong { display: block; margin-top: 3px; color: var(--ink); font-size: 28px; font-variant-numeric: tabular-nums; }
+.chart-wrap { position: relative; min-height: 440px; }
+[data-energy-chart] { display: block; width: 100%; min-height: 420px; overflow: visible; }
+.chart-grid { stroke: #e0e6e1; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart-axis { fill: #52615a; font: 20px 'Be Vietnam Pro', sans-serif; }
+.chart-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #59675f; font-size: var(--text-body); text-align: center; }
+.chart-empty[hidden] { display: none; }
+
+.history-panel { margin: 30px 0; padding: 30px 32px; border-radius: var(--radius); }
+.main-footer { display: flex; justify-content: space-between; gap: 18px; padding: 10px 0 28px; color: #52615a; font-size: var(--text-body); }
+.toast { position: fixed; left: calc(50% + 138px); bottom: 24px; z-index: 40; width: max-content; max-width: calc(100% - 32px); padding: 15px 20px; transform: translateX(-50%); border-radius: 10px; background: var(--forest); color: #f4f8f5; box-shadow: 0 12px 30px rgba(30,51,44,.24); font-size: var(--text-body); white-space: pre-line; }
+.toast[hidden] { display: none; }
+.back-to-top { display: none; }
+
+[hidden] { display: none !important; }
+.bi { display: inline-block; flex-shrink: 0; line-height: 1; }
+.brand > .bi { color: #16a45a; font-size: 30px; }
+.nav-item > .bi { font-size: 23px; }
+.statistics-heading { margin: 28px 0; }
+.statistics-heading h1 { margin: 0; font-size: 30px; }
+.detail-open, .chart-open { min-height: 44px; border: 0; background: transparent; color: #216c55; font-size: 14px; padding: 10px 14px; }
+.detail-open { margin: 0 10px; }
+.chart-open { white-space: nowrap; }
+.app-dialog { width: min(860px, calc(100% - 24px)); max-height: calc(100dvh - 48px); padding: 24px; border: 0; border-radius: 16px; color: var(--ink); background: #fff; box-shadow: 0 24px 80px #152f3b40; overflow: auto; }
+.app-dialog::backdrop { background: #14242d80; }
+.dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+.dialog-heading button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 8px; background: #edf3f0; color: #284039; }
+.app-dialog .detail-content { display: grid; gap: 0; font-size: 16px; }
+.app-dialog .detail-content span:not(:empty) { padding: 12px 0; border-bottom: 1px solid #e6ece8; }
+.app-dialog .energy-panel { margin: 0; padding: 0; border: 0; box-shadow: none; }
+.app-dialog [data-open-chart] { display: none; }
+.chart-wrap[role=button] { cursor: zoom-in; }
+.app-dialog .chart-wrap { cursor: default; }
+
+.monthly-table-wrap { overflow-x: auto; }
+.monthly-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 16px; font-variant-numeric: tabular-nums; }
+.monthly-table th, .monthly-table td { padding: 12px 10px; border-bottom: 1px solid var(--line); }
+.monthly-table th { color: var(--muted); }
+.monthly-table td:nth-child(2), .monthly-table td:nth-child(3) { white-space: nowrap; }
+
+.notification-panel { margin-top: 28px; padding: 24px; background: var(--surface, #fbfcf8); border: 1px solid #dce2dc; border-radius: 16px; scroll-margin-top: 24px; }
+.notification-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.notification-heading h2 { margin: 0; font-size: 20px; }
+#notification-status { color: #526158; font-size: 13px; line-height: 1.6; }
+#notification-list { list-style: none; padding: 0; margin: 0; max-height: 320px; overflow-y: auto; }
+#notification-list li { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-top: 1px solid #dce2dc; line-height: 1.6; overflow-wrap: anywhere; }
+#notification-list time { flex-shrink: 0; font-size: 12px; color: #526158; }
+.notification-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.notification-permission { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; margin-bottom: 20px; background: #dff1eb; border-radius: 12px; }
+.notification-permission p { margin: 6px 0 0; font-size: 13px; color: #526158; }
+
+.energy-legend { display:flex; flex-wrap:wrap; gap:12px 20px; margin:12px 0; font-size:14px; }
+.energy-legend span { display:inline-flex; align-items:center; gap:8px; }
+.energy-legend i { width:14px; height:14px; border-radius:3px; }
+.energy-tooltip { position:absolute; z-index:2; left:0; top:0; max-width:min(320px, calc(100% - 16px)); overflow-wrap:anywhere; padding:12px 16px; background:var(--surface-strong, white); color:var(--ink); border:1px solid var(--line); border-radius:8px; white-space:pre-line; pointer-events:none; font-size:14px; box-shadow:0 6px 18px #0002; }
+.month-energy-fact { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 16px; margin-top:20px; padding-top:14px; border-top:1px solid var(--line); }
+.month-energy-fact span { color:var(--muted); font-size:14px; }
+.month-energy-fact strong { white-space:nowrap; font-size:22px; font-variant-numeric:tabular-nums; }
+.mobile-power, .mobile-capacity, .mobile-energy { display: none; }
+
+@media (max-width: 760px) {
+  .dashboard { --text-body: 13px; --text-section: 16px; --text-data: 16px; --ink: #15202b; background: #f7f9fc; }
+  .dashboard main { margin-left: 0; padding: 0 12px 86px; }
+  .dashboard .sidebar { position: relative; width: auto; min-height: 78px; padding: 14px 12px 24px; background: #f7f9fc; border: 0; box-shadow: none; }
+  .dashboard .brand { gap: 8px; padding: 0; font-size: 23px; color: #101b27; }
+  .dashboard .brand > .bi { display: grid; place-items: center; width: 36px; height: 36px; background: #17ac55; border-radius: 10px; color: white; font-size: 24px; }
+  .dashboard .brand-dot, .dashboard .rail-title, .dashboard .rail-footer { display: none; }
+  .sidebar .app-navigation { position: fixed; inset: auto 0 0; z-index: 60; width: 100%; display: flex; justify-content: space-around; padding: 7px 8px max(7px, env(safe-area-inset-bottom)); border-top: 1px solid #dfe7e9; background: #fafcff; }
+  .sidebar .app-navigation .nav-item { flex: 1; min-height: 52px; padding: 4px; display: flex; flex-direction: column; justify-content: center; gap: 5px; border-radius: 8px; font-size: 12px; color: #526674; }
+  .sidebar .app-navigation .nav-item.selected { color: #0876be; background: #eaf4fc; }
+  .dashboard .topbar { position: absolute; top: -59px; right: 12px; min-height: 32px; border: 0; }
+  .dashboard #station-name { display: none; }
+  .dashboard .station-board { display: block; }
+  .dashboard .power-panel { position: relative; min-height: 160px; padding: 15px; background: #ecfbf2; border: 1px solid #d9f1e2; box-shadow: none; }
+  .dashboard .circuit, .dashboard .panel-foot, .dashboard .load-dial { display: none; }
+  .mobile-power { display: flex; align-items: baseline; gap: 4px; width: 59%; margin-top: 15px; color: #109b49; }
+  .mobile-power strong { font-size: clamp(35px, 10vw, 58px); line-height: 1.1; }
+  .dashboard .power-facts { position: absolute; top: 14px; right: 12px; width: 34%; margin: 0; }
+  .dashboard .power-facts div { display: block; padding: 0 0 7px; border: 0; }
+  .mobile-capacity { display: block; width: 45%; height: 10px; margin-top: 15px; overflow: hidden; border-radius: 20px; background: #d1f1dd; }
+  .mobile-capacity span { display: block; height: 100%; background: #13b45a; }
+  .dashboard #outlet-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .dashboard .outlet-main { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 4px; padding: 10px 10px 0; }
+  .dashboard .socket-symbol, .dashboard .reading-sub { display: none; }
+  .dashboard .mobile-energy { display: flex; }
+  .dashboard .toast { left: 50%; bottom: calc(82px + env(safe-area-inset-bottom)); }
+}
+  </style>
+</head>
+<body class="dashboard">
+<a class="skip-link" href="#outlets">Đến điều khiển ổ cắm</a>
+<aside class="sidebar">
+  <a class="brand" href="#home" aria-label="SmartLab trang chủ"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i><span>SmartLab<span class="brand-dot">.</span></span></a>
+  <div class="rail-title">Trạm sạc thông minh</div>
+  <nav class="app-navigation" aria-label="Điều hướng chính">
+    <a class="nav-item selected" href="#home" data-page="home"><i class="bi bi-house-door" aria-hidden="true"></i><span>Trang chủ</span></a>
+    <a class="nav-item" href="#statistics" data-page="statistics"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>Thống kê</span></a>
+  </nav>
+  <div class="rail-footer">SmartLab · Trạm sạc</div>
+</aside>
+<main>
+  <header class="topbar"><span id="station-name">SmartLab / Trạm sạc</span><span class="connection online" id="connection"><i></i>Đang kết nối</span></header>
+  <div data-home-view>
+    <div class="page-heading" id="station">
+      <div><h1>Trạm sạc chính</h1><strong class="period-mark">12/2026</strong></div>
+      <div class="notification-actions">
+        <button id="enable-notifications" class="chart-open" type="button">Nhận thông báo</button>
+        <button id="toggle-notifications" class="chart-open" type="button" aria-controls="notifications" aria-expanded="false"><i class="bi bi-bell" aria-hidden="true"></i> Thông báo</button>
+      </div>
+    </div>
+    <section id="notification-permission" class="notification-permission" aria-labelledby="permission-heading" hidden>
+      <div><strong id="permission-heading">Nhận thông báo sạc trên thiết bị này?</strong><p id="permission-message" role="status">Cho phép để nhận thông báo sạc đầy và quá công suất.</p></div>
+      <div class="notification-actions"><button id="allow-notifications" class="chart-open" type="button">Cho phép thông báo</button><button id="dismiss-notifications" class="chart-open" type="button">Để sau</button></div>
+    </section>
+    <div id="notice" class="notice quiet" role="status" hidden></div>
+
+    <section class="station-board" data-motion-zone aria-label="Tổng quan trạm sạc">
+      <section class="power-panel" aria-labelledby="power-heading">
+        <div class="panel-head"><h2 id="power-heading">Tổng công suất trạm</h2></div>
+        <dl class="power-facts">
+          <div><dt>Giới hạn tổng</dt><dd id="power-limit">200 W</dd></div>
+          <div><dt>Dòng điện tổng</dt><dd id="total-current">— A</dd></div>
+          <div><dt>Ổ đang sử dụng</dt><dd id="active-count">— / 4 ổ</dd></div>
+        </dl>
+        <div class="mobile-power"><strong id="mobile-power">—</strong><span>kW</span></div>
+        <div class="mobile-capacity" aria-hidden="true"><span id="mobile-capacity-fill"></span></div>
+        <div class="capacity-copy"><span id="capacity-text">Chưa có dữ liệu</span><strong id="capacity-percent">—</strong></div>
+        <div id="circuit" class="circuit" aria-label="Trạng thái các nhánh cấp điện"></div>
+        <div class="month-energy-fact"><span>Số điện sử dụng tháng hiện tại</span><strong id="month-energy">— kWh</strong></div>
+        <div class="panel-foot"><span id="updated-at">—</span></div>
+      </section>
+
+      <section class="load-dial" aria-label="Mức tải hiện tại">
+        <div class="dial-orbit" id="capacity-meter" role="meter" aria-label="Tỉ lệ công suất sử dụng" aria-valuemin="0" aria-valuemax="100">
+          <div class="dial-core"><span id="total-power">—</span><small>W</small></div>
+        </div>
+      </section>
+
+      <section id="outlets" class="outlets-section" aria-labelledby="outlet-heading">
+        <div class="section-heading"><h2 id="outlet-heading">Ổ cắm</h2><span id="outlet-count">Đang tải…</span></div>
+        <div id="outlet-list"><p class="empty">…</p></div>
+      </section>
+    </section>
+  </div>
+
+  <div data-statistics-view hidden>
+    <div class="statistics-heading"><h1>Thống kê</h1></div>
+    <section class="energy-panel" id="energy" data-energy-panel data-motion-zone aria-labelledby="energy-heading">
+      <div class="energy-head">
+        <div><h2 id="energy-heading">Thống kê điện năng</h2></div>
+        <button type="button" class="chart-open" data-open-chart><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i> Mở biểu đồ</button>
+        <div class="energy-filters">
+          <label>Phạm vi<select data-energy-range><option value="24h" selected>24 giờ</option><option value="30d">30 ngày</option><option value="month">Theo tháng</option></select></label>
+          <label data-energy-month-label hidden>Tháng<input type="month" data-energy-month value="2026-12"></label>
+          <label>Nguồn<select data-energy-outlet><option value="total">Toàn trạm</option></select></label>
+        </div>
+      </div>
+      <span data-energy-sample hidden></span>
+      <div class="energy-summary"><span>Điện năng trong kỳ<strong data-energy-total>— kWh</strong></span></div>
+      <div class="energy-legend" data-energy-legend></div>
+      <div class="energy-tooltip" data-energy-tooltip hidden role="status"></div>
+      <div class="chart-wrap"><svg data-energy-chart viewBox="0 0 960 420" role="img" aria-label="Biểu đồ điện năng"></svg><p class="chart-empty" data-energy-empty>—</p></div>
+    </section>
+
+    <section class="history-panel monthly-panel" aria-labelledby="monthly-heading">
+      <div class="section-heading"><h2 id="monthly-heading">Tiền điện hàng tháng</h2><div class="energy-filters"><label>Nguồn<select id="monthly-outlet"><option value="total">Toàn trạm</option></select></label></div></div>
+      <div class="monthly-table-wrap"><table class="monthly-table"><thead><tr><th scope="col">Thời gian</th><th scope="col">Số điện</th><th scope="col">Giá tiền</th></tr></thead><tbody id="monthly-bills"><tr><td colspan="3">…</td></tr></tbody></table></div>
+    </section>
+  </div>
+
+  <section id="notifications" class="notification-panel" aria-labelledby="notifications-heading" hidden>
+    <div class="notification-heading"><h2 id="notifications-heading">Thông báo</h2><button id="close-notifications" class="chart-open" type="button" aria-label="Đóng thông báo"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+    <p id="notification-status" role="status">Chế độ xem trực tiếp / mô phỏng.</p>
+    <ul id="notification-list" aria-label="Thông báo ổ cắm"><li>Chưa có thông báo</li></ul>
+  </section>
+  <footer class="main-footer"><span>SmartLab</span><span>Trạm sạc thông minh</span></footer>
+</main>
+
+<dialog id="chart-dialog" class="app-dialog" aria-labelledby="chart-dialog-heading"><div class="dialog-heading"><h2 id="chart-dialog-heading">Biểu đồ điện năng</h2><button type="button" data-close-dialog aria-label="Đóng biểu đồ"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div><div id="chart-dialog-content"></div></dialog>
+<div class="toast" id="toast" role="alert" hidden></div>
+<button class="back-to-top" type="button" aria-label="Cuộn lên đầu trang" aria-hidden="true" tabindex="-1"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+
+<script>
+'use strict';
+// Fallback demo data when running statically on GitHub Pages without /api/ backend
+const DEMO_STATE = {
+  station: 'SmartLab / Trạm sạc (Demo)',
+  online: true,
+  ready: true,
+  status_fresh: true,
+  telemetry_fresh: true,
+  telemetry_at: new Date().toISOString(),
+  max_power: 200,
+  max_active: 4,
+  active_count: 2,
+  month_energy_kwh: 0.46,
+  totals: { power: 78, current: 0.35 },
+  session: 'demo-2026',
+  notifications: [
+    { id: 1, notification: 'Ổ cắm 1 đang sạc ổn định (45 W)', created_at: new Date(Date.now() - 3600000).toISOString() },
+    { id: 2, notification: 'Ổ cắm 2 đã bật nguồn (33 W)', created_at: new Date(Date.now() - 1800000).toISOString() }
+  ],
+  outlets: [
+    { id: 1, name: 'Ổ cắm 1', enabled: true, configured: true, busy: true, mine: true, reported: true, pending: false, can_on: false, can_off: true, power: 45, current: 0.20, voltage: 221.4, energy: 0.18, max_power: 200, max_current: 1.0, location: 'Khu A · Bàn 1', cong_suat_max: 52, bill: { energy_kwh: 0.18, amount: 540 } },
+    { id: 2, name: 'Ổ cắm 2', enabled: true, configured: true, busy: true, mine: true, reported: true, pending: false, can_on: false, can_off: true, power: 33, current: 0.15, voltage: 221.1, energy: 0.14, max_power: 100, max_current: 0.5, location: 'Khu A · Bàn 2', cong_suat_max: 38, bill: { energy_kwh: 0.14, amount: 420 } },
+    { id: 3, name: 'Ổ cắm 3', enabled: true, configured: true, busy: false, mine: false, reported: false, pending: false, can_on: true, can_off: false, power: 0, current: 0, voltage: 221.2, energy: 0.12, max_power: 100, max_current: 0.5, location: 'Khu B · Bàn 3' },
+    { id: 4, name: 'Ổ cắm 4', enabled: true, configured: true, busy: false, mine: false, reported: false, pending: false, can_on: true, can_off: false, power: 0, current: 0, voltage: 221.0, energy: 0.02, max_power: 100, max_current: 0.5, location: 'Khu B · Bàn 4' }
+  ]
+};
+
+const DEMO_ENERGY = {
+  range: '24h',
+  labels: [
+    new Date(Date.now() - 6*3600000).toISOString(),
+    new Date(Date.now() - 5*3600000).toISOString(),
+    new Date(Date.now() - 4*3600000).toISOString(),
+    new Date(Date.now() - 3*3600000).toISOString(),
+    new Date(Date.now() - 2*3600000).toISOString(),
+    new Date(Date.now() - 1*3600000).toISOString(),
+    new Date().toISOString()
+  ],
+  totals: [0.02, 0.34, 0.05, 0, 0.05, 0.08, 0.12],
+  series: [
+    { id: 1, name: 'Ổ cắm 1', color: '#d38301', values: [0, 0.09, 0.01, 0, 0.02, 0.04, 0.06] },
+    { id: 2, name: 'Ổ cắm 2', color: '#37ff00', values: [0.02, 0.09, 0.01, 0, 0.03, 0.04, 0.06] },
+    { id: 3, name: 'Ổ cắm 3', color: '#067edb', values: [0, 0.14, 0.03, 0, 0, 0, 0] },
+    { id: 4, name: 'Ổ cắm 4', color: '#9333ea', values: [0, 0.02, 0, 0, 0, 0, 0] }
+  ]
+};
+
+const DEMO_BILLS = {
+  scope: 'station',
+  outlets: DEMO_STATE.outlets.map(o => ({ id: o.id, name: o.name })),
+  months: [
+    { month: '12/2026', energy: 0.46, amount: 1380, estimated: true },
+    { month: '11/2026', energy: 12.45, amount: 37350, estimated: false }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const number = (value, digits = 0) => value == null ? '—' : new Intl.NumberFormat('vi-VN', {maximumFractionDigits: digits}).format(value);
+const icon = '<i class="bi bi-power" aria-hidden="true"></i>';
+const socket = '<i class="bi bi-plug" aria-hidden="true"></i>';
+const rows = new Map();
+let latest = null, busy = new Set(), toastTimer, refreshSequence = 0, appliedSequence = 0, stateError = '';
+let outletsEmpty = false, lastCircuit = '';
+function text(id, value) { const el = $(id); if (el && el.textContent !== String(value)) el.textContent = value; }
+function notify(message) { text('toast', message); $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000); }
+function field(row, name, value) { const el = row.querySelector(`[data-field="${name}"]`); if (el && el.textContent !== String(value)) el.textContent = value; }
+
+function createRow(o) {
+  const row = document.createElement('article'); row.className = 'outlet-row';
+  row.innerHTML = `<div class="outlet-main"><header class="outlet-identity"><div class="socket-symbol">${socket}</div><div><div class="outlet-name" data-field="name"></div><div class="outlet-status" data-field="status"></div></div><span class="outlet-live" data-field="live"></span></header><div class="measure"><span class="reading-label">Công suất</span><div class="reading"><span data-field="power"></span><small>W</small></div><div class="reading-sub" data-field="power-limit"></div></div><div class="measure"><span class="reading-label">Dòng điện</span><div class="reading"><span data-field="current"></span><small>A</small></div><div class="reading-sub" data-field="current-limit"></div></div><div class="measure mobile-energy"><span class="reading-label">Điện năng</span><div class="reading"><span data-field="mobile-energy"></span><small>kWh</small></div></div><button class="outlet-action" type="button">${icon}<span data-field="action"></span></button></div><button type="button" class="detail-open">Chi tiết <i class="bi bi-chevron-right" aria-hidden="true"></i></button><dialog class="app-dialog outlet-detail" aria-labelledby="outlet-dialog-${o.id}"><div class="dialog-heading"><h2 id="outlet-dialog-${o.id}" data-field="dialog-name"></h2><button type="button" data-close-dialog aria-label="Đóng thông tin chi tiết"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div><div class="detail-content"><span data-field="voltage"></span><span data-field="energy"></span><span data-field="location"></span><span data-field="peak"></span><span data-field="bill"></span></div></dialog>`;
+  row.querySelector('button').addEventListener('click', () => send(o.id));
+  row.querySelector('.detail-open').addEventListener('click', () => row.querySelector('dialog').showModal());
+  rows.set(o.id, row); return row;
+}
+
+function statusText(o, data) {
+  if (o.pending) return o.pending_seconds > 8 ? 'Chưa xác nhận' : (o.desired ? 'Đang chờ bật nguồn' : 'Đang chờ ngắt nguồn');
+  if (!data.ready) return o.mine ? 'Phiên của bạn · Chờ trạng thái mới' : 'Chờ trạng thái';
+  if (o.busy) return o.mine ? 'Đang sạc · Của bạn' : 'Đang sạc · Phiên khác';
+  if (!o.enabled) return 'Tạm khóa';
+  if (!o.configured) return 'Chưa đặt giới hạn';
+  return 'Sẵn sàng';
+}
+
+function render(data) {
+  latest = data;
+  if (stateError) data = {...data, ready: false, status_fresh: false, telemetry_fresh: false, error: stateError, outlets: data.outlets.map(o => ({...o, can_on: false}))};
+  text('station-name', data.station);
+  $('connection').classList.toggle('online', data.online && !stateError);
+  const connectionText = stateError ? 'Đang kết nối lại' : data.online ? 'Đang kết nối' : 'Ngoại tuyến';
+  if ($('connection').lastChild.textContent !== connectionText) $('connection').lastChild.textContent = connectionText;
+  let notice = data.error;
+  if (!notice && !data.online) notice = 'Ngoại tuyến';
+  $('notice').classList.toggle('quiet', !notice); text('notice', notice || ''); $('notice').hidden = !notice; $('notice').classList.toggle('error', Boolean(data.error));
+  text('month-energy', data.month_energy_kwh == null ? '— kWh' : number(Number(data.month_energy_kwh), 3) + ' kWh');
+  text('mobile-power', number(data.totals.power == null ? null : data.totals.power / 1000, 2));
+  text('total-power', number(data.totals.power)); text('power-limit', data.max_power == null ? 'Chưa thiết lập' : `${number(data.max_power)} W`);
+  text('total-current', `${number(data.totals.current, 2)} A`); text('active-count', `${data.online && data.status_fresh ? data.active_count : '—'} / ${data.max_active} ổ`);
+  const ratio = data.max_power && data.totals.power != null ? data.totals.power / data.max_power * 100 : null;
+  $('mobile-capacity-fill').style.width = `${ratio == null ? 0 : Math.max(0, Math.min(100, ratio))}%`;
+  text('capacity-text', ratio == null ? 'Chưa có dữ liệu' : 'Mức sử dụng'); text('capacity-percent', ratio == null ? '—' : `${number(ratio, 1)}%`);
+  $('capacity-meter').style.setProperty('--load', `${ratio == null ? 0 : Math.min(100, ratio) * 3.6}deg`); $('capacity-meter').classList.toggle('over', ratio > 100);
+  text('updated-at', data.telemetry_at ? new Date(data.telemetry_at).toLocaleTimeString('vi-VN') : '—');
+  text('outlet-count', `${data.outlets.length} ổ cắm`);
+  if (data.outlets.length && !rows.size) { $('outlet-list').replaceChildren(); outletsEmpty = false; }
+  for (const o of data.outlets) {
+    const row = rows.get(o.id) || createRow(o);
+    if (!row.isConnected) $('outlet-list').append(row);
+    row.className = `outlet-row${o.mine ? ' mine' : ''}${o.busy ? ' busy' : ''}${o.reported && data.status_fresh && data.online ? ' on' : ''}${o.pending ? ' pending' : ''}`;
+    field(row, 'dialog-name', o.name); field(row, 'name', o.name); field(row, 'status', statusText(o, data));
+    field(row, 'live', !data.online || !data.status_fresh || o.reported == null ? '—' : o.pending ? 'CHỜ' : o.reported ? 'BẬT' : 'TẮT');
+    field(row, 'mobile-energy', number(o.energy, 2)); field(row, 'power', number(o.power)); field(row, 'current', number(o.current, 2));
+    field(row, 'power-limit', o.max_power == null ? 'Chưa có giới hạn' : `Tối đa ${number(o.max_power)} W`);
+    field(row, 'current-limit', o.max_current == null ? '' : `Tối đa ${number(o.max_current, 2)} A`);
+    const button = row.querySelector('button');
+    const off = o.busy;
+    button.disabled = busy.has(o.id) || (off ? !o.can_off : !o.can_on);
+    button.className = `outlet-action ${off ? 'stop' : 'start'}`;
+    const label = busy.has(o.id) ? 'Đang gửi…' : off ? 'Ngắt nguồn' : 'Bật nguồn';
+    field(row, 'action', label);
+    field(row, 'voltage', `Điện áp: ${number(o.voltage, 1)} V`); field(row, 'energy', `Điện năng: ${number(o.energy, 3)} kWh`);
+    field(row, 'location', o.location || '');
+    field(row, 'peak', o.cong_suat_max == null ? '' : `Đỉnh phiên: ${number(o.cong_suat_max)} W`);
+    field(row, 'bill', o.bill ? `Phiên: ${number(Number(o.bill.energy_kwh), 3)} kWh · ${number(Number(o.bill.amount))} đ` : '');
+  }
+  const circuitKey = JSON.stringify(data.outlets.map(o => [o.id, o.reported]));
+  if (circuitKey !== lastCircuit) {
+    const circuit = document.createDocumentFragment();
+    data.outlets.forEach(o => { const item = document.createElement('div'); item.className = `branch ${o.reported ? 'on' : ''}`; item.innerHTML = icon; const name = document.createElement('span'); name.textContent = o.name; item.append(name); circuit.append(item); });
+    $('circuit').replaceChildren(circuit); lastCircuit = circuitKey;
+  }
+}
+
+async function send(id) {
+  const o = latest?.outlets.find(x => x.id === id); if (!o || busy.has(id)) return;
+  busy.add(id); render(latest);
+  try {
+    const response = await fetch(`/api/outlets/${id}/control/`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({on:!o.busy}), signal:AbortSignal.timeout(3000)});
+    if (!response.ok) throw new Error();
+    notify('Đã gửi · Chờ xác nhận'); await refresh();
+  } catch (_) {
+    // Demo toggle fallback
+    o.busy = !o.busy; o.reported = o.busy; o.mine = o.busy; o.can_on = !o.busy; o.can_off = o.busy;
+    o.power = o.busy ? 35 : 0; o.current = o.busy ? 0.16 : 0;
+    DEMO_STATE.active_count = DEMO_STATE.outlets.filter(x => x.busy).length;
+    DEMO_STATE.totals.power = DEMO_STATE.outlets.reduce((s, x) => s + x.power, 0);
+    DEMO_STATE.totals.current = DEMO_STATE.outlets.reduce((s, x) => s + x.current, 0);
+    notify(`${o.name}: ${o.busy ? 'Đã bật (Demo)' : 'Đã tắt (Demo)'}`);
+  } finally { busy.delete(id); if (latest) render(latest); }
+}
+
+async function refresh() {
+  try {
+    const response = await fetch('/api/state/', {cache:'no-store', signal:AbortSignal.timeout(2000)});
+    if (!response.ok) throw new Error();
+    latest = await response.json();
+  } catch (_) {
+    if (!latest) latest = DEMO_STATE;
+    latest.telemetry_at = new Date().toISOString();
+  }
+  render(latest);
+}
+
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 3000);
+
+// UI Navigation & Chart Dialog
+const chartDialog = $('chart-dialog');
+const energyPanel = $('energy');
+const chartHome = document.createComment('Chart position');
+energyPanel.before(chartHome);
+function openChart() { $('chart-dialog-content').append(energyPanel); chartDialog.showModal(); }
+document.querySelector('[data-open-chart]').addEventListener('click', openChart);
+chartDialog.addEventListener('close', () => chartHome.after(energyPanel));
+document.addEventListener('click', e => { const close = e.target.closest('[data-close-dialog]'); if (close) close.closest('dialog').close(); });
+
+function selectPage() {
+  const statistics = ['#statistics', '#energy'].includes(location.hash);
+  document.querySelector('[data-home-view]').hidden = statistics;
+  document.querySelector('[data-statistics-view]').hidden = !statistics;
+  document.querySelectorAll('[data-page]').forEach(link => {
+    const active = link.dataset.page === (statistics ? 'statistics' : 'home');
+    link.classList.toggle('selected', active);
+  });
+}
+addEventListener('hashchange', selectPage);
+selectPage();
+
+// Notifications toggle
+$('toggle-notifications').addEventListener('click', () => { $('notifications').hidden = !$('notifications').hidden; });
+$('close-notifications').addEventListener('click', () => { $('notifications').hidden = true; });
+$('enable-notifications').addEventListener('click', () => notify('Thông báo đã sẵn sàng trên trình duyệt này.'));
+
+// Energy Chart & Monthly Bills
+(function initEnergy() {
+  const chart = document.querySelector('[data-energy-chart]');
+  const total = document.querySelector('[data-energy-total]');
+  const legend = document.querySelector('[data-energy-legend]');
+  const empty = document.querySelector('[data-energy-empty]');
+  const outlet = document.querySelector('[data-energy-outlet]');
+  DEMO_ENERGY.series.forEach(s => outlet.append(new Option(s.name, s.id)));
+  function draw() {
+    const data = DEMO_ENERGY;
+    const values = outlet.value === 'total' ? data.totals : (data.series.find(s => String(s.id) === outlet.value)?.values || []);
+    total.textContent = `${number(values.reduce((a, b) => a + b, 0), 2)} kWh`;
+    empty.hidden = true; chart.hidden = false;
+    chart.replaceChildren(); legend.replaceChildren();
+    const series = outlet.value === 'total' ? data.series : data.series.filter(s => String(s.id) === outlet.value);
+    series.forEach(s => { const sp = document.createElement('span'); sp.innerHTML = `<i style="background:${s.color}"></i>${s.name}`; legend.append(sp); });
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const max = Math.max(...values, 0.1) * 1.15;
+    const step = 822 / values.length;
+    for (let i = 0; i <= 4; i++) {
+      const y = 30 + 318 * i / 4;
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', 86); line.setAttribute('x2', 908); line.setAttribute('y1', y); line.setAttribute('y2', y); line.setAttribute('class', 'chart-grid');
+      chart.append(line);
+      const txt = document.createElementNS(SVG_NS, 'text');
+      txt.setAttribute('x', 74); txt.setAttribute('y', y + 4); txt.setAttribute('class', 'chart-axis'); txt.setAttribute('text-anchor', 'end');
+      txt.textContent = number(max * (4 - i) / 4, 2);
+      chart.append(txt);
+    }
+    values.forEach((v, idx) => {
+      const x = 86 + step * (idx + 0.5);
+      let stacked = 0;
+      series.forEach(s => {
+        const amt = s.values[idx] || 0;
+        if (amt <= 0) return;
+        stacked += amt;
+        const rect = document.createElementNS(SVG_NS, 'rect');
+        rect.setAttribute('x', x - step * 0.34);
+        rect.setAttribute('y', 30 + 318 - (stacked / max) * 318);
+        rect.setAttribute('width', step * 0.68);
+        rect.setAttribute('height', (amt / max) * 318);
+        rect.setAttribute('fill', s.color);
+        chart.append(rect);
+      });
+      const lbl = document.createElementNS(SVG_NS, 'text');
+      lbl.setAttribute('x', x); lbl.setAttribute('y', 398); lbl.setAttribute('class', 'chart-axis'); lbl.setAttribute('text-anchor', 'middle');
+      lbl.textContent = new Date(data.labels[idx]).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+      chart.append(lbl);
+    });
+  }
+  outlet.addEventListener('change', draw);
+  draw();
+
+  const billsBody = $('monthly-bills');
+  const billsFrag = document.createDocumentFragment();
+  DEMO_BILLS.months.forEach(m => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${m.month}</td><td>${number(m.energy, 3)} kWh</td><td>${number(m.amount)} đ</td>`;
+    billsFrag.append(tr);
+  });
+  billsBody.replaceChildren(billsFrag);
+})();
+</script>
+</body>
+</html>
